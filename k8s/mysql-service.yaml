@@ -15,4 +15,4 @@ spec:
     app: mysql
   # Use LoadBalancer to expose the port on 3306 externally.
   # For internal cluster-only traffic, you can set this to ClusterIP.
-  type: LoadBalancer
+  type: ClusterIP

@@ -15,4 +15,4 @@ spec:
     app: adminer
   # Type LoadBalancer exposes port 80 externally on local k8s clusters (Minikube, MicroK8s, Docker Desktop).
   # If hosting behind Pangolin SSO or a reverse proxy/Ingress Controller, you can use ClusterIP.
-  type: LoadBalancer
+  type: ClusterIP
