@@ -33,11 +33,15 @@ A production-ready, highly-compatible Docker and Kubernetes setup that hosts a *
 ## 🚀 Docker Compose Setup
 
 ### 1. Configure Credentials
+
 Duplicate `.env.example` to create a `.env` file:
+
 ```bash
 cp .env.example .env
 ```
+
 Edit `.env` to configure your values:
+
 - `TZ`: Container system timezone (Defaults to `America/Argentina/Buenos_Aires`).
 - `PORT_ADMINER`: Expose Adminer web interface on host (default: `80`).
 - `PORT_MYSQL`: Expose MySQL database interface on host (default: `3306`).
@@ -46,12 +50,15 @@ Edit `.env` to configure your values:
 - `MYSQL_ROOT_PASSWORD`: Root password of the database server.
 
 ### 2. Start the Stack
+
 Run the following command to download images and start the containers in the background:
+
 ```bash
 docker compose up -d
 ```
 
 Verify that the containers are running:
+
 ```bash
 docker compose ps
 ```
@@ -60,6 +67,7 @@ docker compose ps
 - **MySQL Database**: Accessible on `localhost:3306` (or the configured `PORT_MYSQL`).
 
 ### 3. Log In to Adminer
+
 - **System**: Select `MySQL`.
 - **Server**: Type `mysql` (the service name in docker-compose.yml).
 - **Username**: Enter your `MYSQL_USER` or `root`.
@@ -73,36 +81,46 @@ docker compose ps
 To deploy this project to a Kubernetes cluster (e.g. Minikube, MicroK8s, Docker Desktop Kubernetes, or Ubuntu/Mac server workloads):
 
 ### 1. Apply Namespace
+
 ```bash
 kubectl apply -f k8s/namespace.yaml
 ```
 
 ### 2. Create the Custom Theme ConfigMap
+
 To avoid copying the 133KB stylesheet into YAML files, Kubernetes mounts it from a ConfigMap created dynamically from your local `adminer.css`:
+
 ```bash
 kubectl create configmap adminer-theme --from-file=adminer.css -n database-services
 ```
 
 ### 3. Deploy Environment Settings & Secrets
+
 Update base64 values in [k8s/secrets.yaml](file:///k8s/secrets.yaml) using the output of `echo -n "value" | base64` if customizing. Then run:
+
 ```bash
 kubectl apply -f k8s/configmap.yaml -f k8s/secrets.yaml
 ```
 
 ### 4. Setup Storage
+
 Deploy the local storage components (PV/PVC):
+
 ```bash
 kubectl apply -f k8s/mysql-pv.yaml
 ```
 
 ### 5. Deploy Services & Deployments
+
 ```bash
 kubectl apply -f k8s/mysql-deployment.yaml -f k8s/mysql-service.yaml
 kubectl apply -f k8s/adminer-deployment.yaml -f k8s/adminer-service.yaml
 ```
 
 ### Pangolin / Ingress Integration Note
+
 Both services use type `LoadBalancer` by default to mimic port exposure natively on local systems. When deploying behind a reverse-proxy (e.g. Pangolin SSO) in production:
+
 1. Change `type: LoadBalancer` to `type: ClusterIP` inside `adminer-service.yaml` and `mysql-service.yaml`.
 2. Configure your Ingress resource (or Pangolin proxy) to route external domain traffic (like `db.yourhome.server`) to `adminer-service` on port `80`.
 
@@ -111,13 +129,16 @@ Both services use type `LoadBalancer` by default to mimic port exposure natively
 ## 💻 OS-Specific Considerations
 
 ### macOS Sequoia (Home Server)
+
 - macOS occasionally runs local system processes (like AirPlay Receiver) on port `5000` or web services on port `80`. Ensure port `80` is free, or customize `PORT_ADMINER` in `.env` to another port (e.g. `8080`) before mapping to reverse proxies.
-- Named volumes (`atlas_mysql_data`) are used to ensure optimal file-system read/write speeds, circumventing macOS virtualization bind-mount performance penalties.
+- Named volumes (`atlas_institute_data`) are used to ensure optimal file-system read/write speeds, circumventing macOS virtualization bind-mount performance penalties.
 
 ### Ubuntu Server 24.04
+
 - Ensure that a native MySQL instance (`sudo systemctl status mysql`) is not running and blocking port `3306` on the host.
 - If port `80` is blocked by Nginx or Apache, configure your `.env` to route Adminer to an alternate port and let Pangolin reverse-proxy route traffic accordingly.
 
 ### Windows 11
+
 - Running Docker Desktop utilizing the WSL2 back-end is highly recommended.
 - File paths in `.env` and `docker-compose.yml` are fully dynamic and native-friendly, removing directory resolving path issues on Windows.
