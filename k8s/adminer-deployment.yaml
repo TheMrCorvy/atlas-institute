@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adminer-deployment
+  namespace: database-services
+  labels:
+    app: adminer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adminer
+  template:
+    metadata:
+      labels:
+        app: adminer
+    spec:
+      containers:
+        - name: adminer
+          image: adminer:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: ADMINER_DEFAULT_SERVER
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: ADMINER_DEFAULT_SERVER
+            - name: TZ
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: TZ
+          volumeMounts:
+            - name: adminer-theme-volume
+              mountPath: /var/www/html/adminer.css
+              subPath: adminer.css
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+      volumes:
+        - name: adminer-theme-volume
+          configMap:
+            name: adminer-theme
+            items:
+              - key: adminer.css
+                path: adminer.css
