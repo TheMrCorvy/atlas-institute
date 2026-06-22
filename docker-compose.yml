@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   mysql:
@@ -33,4 +33,4 @@ services:
 
 volumes:
   mysql_data:
-    name: atlas_mysql_data
+    name: atlas_institute_data
